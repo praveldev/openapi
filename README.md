@@ -1,4 +1,4 @@
-![Pravel OpenAPI: OpenAPI 3.1 documents and Swagger UI](assets/banner.png)
+![Pravel OpenAPI: OpenAPI 3.1 documents and Swagger UI](https://raw.githubusercontent.com/praveldev/openapi/main/assets/banner.png)
 
 # Pravel OpenAPI
 
@@ -6,14 +6,14 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![Rust 1.100+](https://img.shields.io/badge/rust-1.100%2B-orange.svg)](Cargo.toml)
 
-> **Status: in development and not ready for production.** `pravel-openapi` is an extension of [Pravel](https://github.com/praveldev/pravel), a Rust framework with the structure of NestJS. It is not on crates.io, and its API may change before 1.0.
+> **Status: in development and not ready for production.** `pravel-openapi` is an extension of [Pravel](https://github.com/praveldev/pravel), a Rust framework with the structure of NestJS. Its API may change before 1.0.
 
 `pravel-openapi` is the counterpart of `@nestjs/swagger`: an OpenAPI 3.1 document of the application, and a Swagger UI page for it. Every Rust block on this page is a doctest. The page was tried by hand in Chromium.
 
 The derive writes `schemars::` paths, so **an application adds `schemars = "1"`** next to the crate:
 
 ```toml
-pravel-openapi = { git = "https://github.com/praveldev/openapi" }
+pravel-openapi = "0.1.0"
 schemars = "1"
 ```
 
@@ -144,6 +144,6 @@ Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
 
-The files in `assets` are from [Swagger UI](https://github.com/swagger-api/swagger-ui), under the Apache License, Version 2.0: see [`assets/LICENSE`](assets/LICENSE) and [`assets/NOTICE`](assets/NOTICE).
+The files in `assets` are from [Swagger UI](https://github.com/swagger-api/swagger-ui), under the Apache License, Version 2.0: see [`assets/LICENSE`](https://raw.githubusercontent.com/praveldev/openapi/main/assets/LICENSE) and [`assets/NOTICE`](https://raw.githubusercontent.com/praveldev/openapi/main/assets/NOTICE).
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in `pravel-openapi` by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.

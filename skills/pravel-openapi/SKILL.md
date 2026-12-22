@@ -10,7 +10,7 @@ description: "OpenAPI 3.1 and Swagger UI for pravel (Rust), the counterpart of @
 The derive writes `schemars::` paths, so the application adds `schemars` too.
 
 ```toml
-pravel-openapi = { git = "https://github.com/praveldev/openapi" }
+pravel-openapi = "0.1.0"
 schemars = "1"
 ```
 
