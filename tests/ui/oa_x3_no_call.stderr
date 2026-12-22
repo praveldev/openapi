@@ -1,0 +1,14 @@
+error[E0308]: mismatched types
+  --> tests/ui/oa_x3_no_call.rs:11:28
+   |
+11 |     let tags: Decorators = api_tags::<1>;
+   |               ----------   ^^^^^^^^^^^^^ expected `Decorators`, found fn item
+   |               |
+   |               expected due to this
+   |
+   = note: expected struct `Decorators`
+             found fn item `for<'a> fn([&'a str; 1]) -> Decorators {api_tags::<1>}`
+help: use parentheses to call this function
+   |
+11 |     let tags: Decorators = api_tags::<1>(/* [&str; 1] */);
+   |                                         +++++++++++++++++
