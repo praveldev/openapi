@@ -807,10 +807,11 @@ fn missing_text(missing: &[(String, String)]) -> String {
     let types = if count == 1 { "type has" } else { "types have" };
     let lines: Vec<&str> = missing.iter().map(|(_, line)| line.as_str()).collect();
     format!(
-        "{count} {types} no schema:\n{}\nAdd `#[derive(JsonSchema)]` to them, or describe the route with \
-         `api_body`, `api_response_of` or `api_exclude`. If they have it already, write `use pravel_openapi as _;` \
-         in the crate of the controller, and check that `schemars` is version 1. A controller that is generic over \
-         the type needs `DocumentBuilder::add_schema`.",
+        "{count} {types} no schema:\n{}\nAdd `#[derive(JsonSchema)]` to them, or the feature `openapi` of \
+         `pravel-validation` if they have `#[dto]`, or describe the route with `api_body`, `api_response_of` or \
+         `api_exclude`. If they have it already, write `use pravel_openapi as _;` in the crate of the controller, and \
+         check that `schemars` is version 1. A controller that is generic over the type needs \
+         `DocumentBuilder::add_schema`.",
         lines.join("\n")
     )
 }

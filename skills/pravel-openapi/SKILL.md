@@ -113,8 +113,8 @@ fn main() {
 
 - Guards and the global prefix do not apply to the document routes: they are public. Leave `setup` out in production when the API is private.
 - `api_bearer_auth` and the other security decorators only document; they protect nothing. The scheme must be declared (`add_bearer_auth` or `add_security`), else `init` fails.
-- Every type of a parameter or response needs `#[derive(JsonSchema)]`, else `init` fails and lists them.
-- Rules of `#[derive(Validate)]` are not in the document: repeat them for `schemars`, such as `#[schemars(length(min = 1))]`.
+- Every type of a parameter or response needs a schema, else `init` fails and lists them. Write `#[dto]` with the feature `openapi` of `pravel-validation` (`pravel add pravel-validation -F openapi`), which writes the rules into the document too, or `#[derive(JsonSchema)]`. Never both on one type.
+- Rules of `#[derive(Validate)]` without `#[dto]` are not in the document: use `#[dto]`, or repeat them for `schemars`, such as `#[schemars(length(min = 1))]`.
 - Call `setup` before `init` or `listen`; after `init` it has no effect.
 - A route with several versions that are not in the path needs `for_version`.
 - A controller that is generic over a type needs `add_schema::<T>()`.
