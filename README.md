@@ -13,7 +13,7 @@
 The derive writes `schemars::` paths, so **an application adds `schemars = "1"`** next to the crate:
 
 ```toml
-pravel-openapi = "0.1.0"
+pravel-openapi = "0.2.0"
 schemars = "1"
 ```
 
@@ -122,7 +122,7 @@ fn main() {
 
 ## Differences from NestJS
 
-- The schema of a type comes from `#[derive(JsonSchema)]`, not from `@ApiProperty`. `#[dto]` of [pravel-validation](https://github.com/praveldev/validation) with its feature `openapi` writes it too, with the rules, and needs no `schemars`; this is for the next version, not 0.1.0. **The rules of `#[derive(Validate)]` are not in the document**: write them for `schemars` too, such as `#[schemars(length(min = 1))]`.
+- The schema of a type comes from `#[derive(JsonSchema)]`, not from `@ApiProperty`. `#[dto]` of [pravel-validation](https://github.com/praveldev/validation) with its feature `openapi` writes it too, with the rules, and needs no `schemars`. **The rules of `#[derive(Validate)]` are not in the document**: write them for `schemars` too, such as `#[schemars(length(min = 1))]`.
 - The types of the parameters and of the answer are found by themselves. A document that would be wrong is not made: `init` fails when a type has no schema, unless `api_body`, `api_response_of` or `api_exclude` says what to do.
 - Guards and the global prefix do not apply to the routes of the document. Leave `setup` out in production when the API is private.
 - Messages of microservices and gateways are not in the document, nor what `map_router` adds.
