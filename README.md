@@ -10,10 +10,10 @@
 
 `pravel-openapi` is the counterpart of `@nestjs/swagger`: an OpenAPI 3.1 document of the application, and a Swagger UI page for it. Every Rust block on this page is a doctest. The page was tried by hand in Chromium.
 
-The derive writes `schemars::` paths, so **an application adds `schemars = "1"`** next to the crate:
+**Declare what a route takes and answers with `#[dto]`** of [pravel-validation](https://github.com/praveldev/validation), with its feature `openapi`, or with `#[entity]` of [pravel-orm](https://github.com/praveldev/orm) and its feature `openapi`: the application then needs neither `serde` nor `schemars`. The examples below have neither crate and derive the schema themselves. That derive writes `schemars::` paths, so it needs `schemars = "1"` next to the crate:
 
 ```toml
-pravel-openapi = "0.2.0"
+pravel-openapi = "0.3.0"
 schemars = "1"
 ```
 
@@ -43,10 +43,10 @@ pravel:
 use pravel::prelude::*;
 use pravel_openapi::{DocumentBuilder, JsonSchema, SwaggerModule, api_response, api_tags};
 use pravel_testing::{Test, request};
-use serde::{Deserialize, Serialize};
 
 /// A new cat.
-#[derive(Serialize, Deserialize, JsonSchema)]
+#[interface]
+#[derive(JsonSchema)]
 pub struct CreateCatDto {
     /// What it answers to.
     pub name: String,
@@ -77,7 +77,7 @@ async fn main() -> Result<(), AppError> {
     SwaggerModule::setup("api", &mut app, config);
     app.init().await?;
     let answer = request(&app).get("/api-json").send().await.unwrap();
-    let document: serde_json::Value = answer.json().unwrap();
+    let document: Value = answer.json().unwrap();
     assert_eq!(document["paths"]["/cats"]["post"]["summary"], "Adds a cat.");
     app.close().await
 }
@@ -88,10 +88,10 @@ Without macros, a route says the types that it uses:
 ```rust
 use pravel::{RouteBuilder, prelude::*};
 use pravel_openapi::{JsonSchema, schema_of};
-use serde::{Deserialize, Serialize};
 
 /// A new cat.
-#[derive(Serialize, Deserialize, JsonSchema)]
+#[interface]
+#[derive(JsonSchema)]
 struct CreateCatDto {
     name: String,
 }
@@ -122,7 +122,7 @@ fn main() {
 
 ## Differences from NestJS
 
-- The schema of a type comes from `#[derive(JsonSchema)]`, not from `@ApiProperty`. `#[dto]` of [pravel-validation](https://github.com/praveldev/validation) with its feature `openapi` writes it too, with the rules, and needs no `schemars`. **The rules of `#[derive(Validate)]` are not in the document**: write them for `schemars` too, such as `#[schemars(length(min = 1))]`.
+- The schema of a type comes from its definition, not from `@ApiProperty`: `#[dto]` with the feature `openapi` of `pravel-validation` writes it with the rules, `#[entity]` with that of `pravel-orm` for a row, and `#[derive(JsonSchema)]` for a type with neither. `#[interface]` alone gives no schema. **The rules of `#[derive(Validate)]` are not in the document**: write them for `schemars` too, such as `#[schemars(length(min = 1))]`.
 - The types of the parameters and of the answer are found by themselves. A document that would be wrong is not made: `init` fails when a type has no schema, unless `api_body`, `api_response_of` or `api_exclude` says what to do.
 - Guards and the global prefix do not apply to the routes of the document. Leave `setup` out in production when the API is private.
 - Messages of microservices and gateways are not in the document, nor what `map_router` adds.

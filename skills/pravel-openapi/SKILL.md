@@ -7,11 +7,11 @@ description: "OpenAPI 3.1 and Swagger UI for pravel (Rust), the counterpart of @
 
 ## Install
 
-The derive writes `schemars::` paths, so the application adds `schemars` too.
+**Use `#[dto]` with the feature `openapi` of `pravel-validation` for requests and answers, and `#[entity]` with that of `pravel-orm` for rows: then add neither `serde` nor `schemars`.** Only `#[derive(JsonSchema)]` of your own, as in the examples below, needs `schemars`.
 
 ```toml
-pravel-openapi = "0.2.0"
-schemars = "1"
+pravel-openapi = "0.3.0"
+schemars = "1"   # only for `#[derive(JsonSchema)]`
 ```
 
 Or `pravel add pravel-openapi schemars`. Testing also needs `pravel-testing`.
@@ -26,10 +26,10 @@ Or `pravel add pravel-openapi schemars`. Testing also needs `pravel-testing`.
 use pravel::prelude::*;
 use pravel_openapi::{DocumentBuilder, JsonSchema, SwaggerModule, api_response, api_tags};
 use pravel_testing::{Test, request};
-use serde::{Deserialize, Serialize};
 
 /// A new cat.
-#[derive(Serialize, Deserialize, JsonSchema)]
+#[interface]
+#[derive(JsonSchema)]
 pub struct CreateCatDto {
     /// What it answers to.
     pub name: String,
@@ -60,7 +60,7 @@ async fn main() -> Result<(), AppError> {
     SwaggerModule::setup("api", &mut app, config);
     app.init().await?;
     let answer = request(&app).get("/api-json").send().await.unwrap();
-    let document: serde_json::Value = answer.json().unwrap();
+    let document: Value = answer.json().unwrap();
     assert_eq!(document["paths"]["/cats"]["post"]["summary"], "Adds a cat.");
     app.close().await
 }
@@ -92,10 +92,10 @@ Without macros, a route says its types:
 ```rust
 use pravel::{RouteBuilder, prelude::*};
 use pravel_openapi::{JsonSchema, schema_of};
-use serde::{Deserialize, Serialize};
 
 /// A new cat.
-#[derive(Serialize, Deserialize, JsonSchema)]
+#[interface]
+#[derive(JsonSchema)]
 struct CreateCatDto {
     name: String,
 }
@@ -113,7 +113,7 @@ fn main() {
 
 - Guards and the global prefix do not apply to the document routes: they are public. Leave `setup` out in production when the API is private.
 - `api_bearer_auth` and the other security decorators only document; they protect nothing. The scheme must be declared (`add_bearer_auth` or `add_security`), else `init` fails.
-- Every type of a parameter or response needs a schema, else `init` fails and lists them. Write `#[dto]` with the feature `openapi` of `pravel-validation` (`pravel add pravel-validation -F openapi`), which writes the rules into the document too, or `#[derive(JsonSchema)]`. Never both on one type.
+- Every type of a parameter or response needs a schema, else `init` fails and lists them. Write `#[dto]` with the feature `openapi` of `pravel-validation` (`pravel add pravel-validation -F openapi`), which writes the rules into the document too, `#[entity]` with that of `pravel-orm` for a row, or `#[derive(JsonSchema)]` for a type with neither. Never two of them on one type. `#[interface]` alone gives no schema.
 - Rules of `#[derive(Validate)]` without `#[dto]` are not in the document: use `#[dto]`, or repeat them for `schemars`, such as `#[schemars(length(min = 1))]`.
 - Call `setup` before `init` or `listen`; after `init` it has no effect.
 - A route with several versions that are not in the path needs `for_version`.
@@ -128,7 +128,7 @@ Use `pravel-testing` as in the example: `init` catches a document that cannot be
 
 | NestJS habit | Write instead |
 |---|---|
-| `@ApiProperty()` on each field | `#[derive(JsonSchema)]`; `///` on fields; `#[schemars(..)]` for limits |
+| `@ApiProperty()` on each field | `#[dto]`, its rules on the fields; `///` on fields |
 | Swagger CLI plugin | nothing: types and handler comments are read |
 | `SwaggerModule.setup('api', app, factory)` | `SwaggerModule::setup("api", &mut app, config)` |
 | `@ApiResponse({ type: [Cat] })` | `api_response_of::<Vec<Cat>>(status, text)` |
